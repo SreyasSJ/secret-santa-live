@@ -94,12 +94,21 @@ export default async function handler(req, res) {
 
   // GET /api/rooms/:code -> safe lobby/status info only
   if (parts[0] === "rooms" && parts.length === 2 && req.method === "GET") {
-    const r = await sb(`rooms?code=eq.${code}&select=code,status`);
-    const [room] = await r.json();
-    if (!room) return res.status(404).json({ error: "Room not found" });
-    const pRes = await sb(`participants?room_code=eq.${code}&select=id,name,sealed`);
-    return res.json({ room, participants: await pRes.json() });
+  const r = await sb(`rooms?code=eq.${code}&select=code,status`);
+  const rData = await r.json().catch(() => null);
+  if (!r.ok || !Array.isArray(rData)) {
+    return res.status(r.ok ? 500 : r.status).json({ error: rData?.message || rData?.error || "Supabase rooms error" });
   }
+  const room = rData[0];
+  if (!room) return res.status(404).json({ error: "Room not found" });
+
+  const pRes = await sb(`participants?room_code=eq.${code}&select=id,name,sealed`);
+  const pData = await pRes.json().catch(() => null);
+  if (!pRes.ok || !Array.isArray(pData)) {
+    return res.status(pRes.ok ? 500 : pRes.status).json({ error: pData?.message || pData?.error || "Supabase participants error" });
+  }
+  return res.json({ room, participants: pData });
+ }
 
   // POST /api/rooms/:code/join -> add name + passkey
   if (parts[0] === "rooms" && action === "join" && req.method === "POST") {
