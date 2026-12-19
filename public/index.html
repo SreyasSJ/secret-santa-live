@@ -5,79 +5,253 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Secret Santa Workshop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff6e5;--bg2:#ffe3d6;--ink:#3b1018;--card:#fff;--red:#c8102e;--red2:#9b0b22;--green:#14683a;--gold:#f2b705;--muted:#7d5560;--line:#f0cdb8}
-@media (prefers-color-scheme:dark){:root{--bg:#0f2a1e;--bg2:#1c0b10;--ink:#fff3dc;--card:#1b3a2b;--muted:#e6c9b4;--line:#2f5a43}}
+:root{
+  --bg:#07150f;--ink:#f6efe3;--muted:#a9bdb0;--glass:rgba(255,255,255,.06);--line:rgba(255,255,255,.14);--field:rgba(0,0,0,.3);
+  --panel:#0e2219;--red:#e11d48;--gold:#f5c451;--green:#22c55e;--h1a:#fff;--h1b:#f7d27a;--err:#ff8a9b;
+  --shadow:0 30px 70px -24px rgba(0,0,0,.75);
+}
+@media (prefers-color-scheme:light){:root{
+  --bg:#fbf5ea;--ink:#2b1117;--muted:#6f5a5f;--glass:rgba(255,255,255,.72);--line:rgba(43,17,23,.14);--field:rgba(255,255,255,.95);
+  --panel:#fffaf0;--h1a:#8f0a2c;--h1b:#e11d48;--err:#be123c;--shadow:0 30px 60px -28px rgba(120,20,40,.4);
+}}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font-family:"Nunito",system-ui,sans-serif;font-weight:600;color:var(--ink);background:radial-gradient(circle at 20% 0%,var(--bg2),transparent 55%),var(--bg)}
-main{max-width:640px;margin:0 auto;padding:32px 18px 48px}
-h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(44px,11vw,68px);line-height:1;margin:0;text-align:center;color:var(--red);text-shadow:3px 3px 0 var(--gold)}
-.sub{text-align:center;color:var(--muted);margin:6px 0 20px;font-weight:800}
-.card{background:var(--card);border:3px dashed var(--red);border-radius:26px;padding:20px;margin-bottom:16px;box-shadow:0 8px 0 var(--red2)}
-.card h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:30px;margin:0 0 12px;color:var(--green)}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-input,select{font:inherit;font-weight:800;padding:12px 14px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+html{-webkit-tap-highlight-color:transparent}
+body{
+  margin:0;min-height:100vh;font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:500;color:var(--ink);
+  background:radial-gradient(900px 520px at 88% -10%,rgba(225,29,72,.3),transparent 60%),
+    radial-gradient(800px 620px at -5% 8%,rgba(34,197,94,.26),transparent 60%),
+    radial-gradient(700px 500px at 50% 115%,rgba(245,196,81,.14),transparent 60%),var(--bg);
+  background-attachment:fixed;overflow-x:hidden;
+}
+body::before{ /* bokeh lights */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;animation:tw 5s ease-in-out infinite alternate;
+  background:
+    radial-gradient(circle at 8% 14%,rgba(245,196,81,.9) 0 2px,rgba(245,196,81,.25) 3px,transparent 14px),
+    radial-gradient(circle at 22% 6%,rgba(244,63,94,.9) 0 2px,rgba(244,63,94,.25) 3px,transparent 14px),
+    radial-gradient(circle at 41% 11%,rgba(52,211,153,.9) 0 2px,rgba(52,211,153,.25) 3px,transparent 14px),
+    radial-gradient(circle at 63% 5%,rgba(245,196,81,.9) 0 2px,rgba(245,196,81,.25) 3px,transparent 14px),
+    radial-gradient(circle at 81% 12%,rgba(96,165,250,.9) 0 2px,rgba(96,165,250,.25) 3px,transparent 14px),
+    radial-gradient(circle at 94% 7%,rgba(244,63,94,.9) 0 2px,rgba(244,63,94,.25) 3px,transparent 14px);
+}
+@keyframes tw{from{opacity:.45}to{opacity:1}}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;filter:blur(.4px);animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translate3d(var(--dx),108vh,0)}}
+main{position:relative;z-index:2;max-width:680px;margin:0 auto;padding:52px 18px 64px}
+.ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* hero */
+.hero{text-align:center;margin-bottom:26px}
+.badge-tree{width:104px;height:104px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 35%,rgba(245,196,81,.28),rgba(255,255,255,.05) 62%);border:1px solid var(--line);
+  box-shadow:0 0 50px -6px rgba(245,196,81,.5),inset 0 1px 0 rgba(255,255,255,.2)}
+.badge-tree svg{width:78px;height:78px}
+.twk{animation:tw 1.6s ease-in-out infinite alternate}.twk:nth-of-type(2n){animation-delay:.5s}.twk:nth-of-type(3n){animation-delay:1s}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:800;font-size:clamp(40px,10vw,66px);line-height:1;letter-spacing:-.02em;margin:0;
+  background:linear-gradient(100deg,var(--h1a),var(--h1b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--muted);margin:10px 0 0;font-weight:600;font-size:16px}
+/* cards */
+.card{position:relative;border-radius:28px;padding:26px;margin-bottom:20px;background:var(--glass);border:1px solid var(--line);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:var(--shadow)}
+.card::before{content:"";position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card h2,.panel h2{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:26px;letter-spacing:-.01em;margin:0 0 16px;display:flex;align-items:center;gap:10px}
+.card h2 .ic,.panel h2 .ic{color:var(--gold);width:1.05em;height:1.05em}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+input,select{font:inherit;font-weight:600;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--field);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:var(--muted);opacity:.8}
+input:focus,select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px rgba(245,196,81,.25)}
 input{flex:1;min-width:140px}
-button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:999px;padding:12px 18px;color:#fff;background:var(--green);box-shadow:0 4px 0 #0b4526}
-button.red{background:var(--red);box-shadow:0 4px 0 var(--red2)}
-button.ghost{background:transparent;color:var(--muted);border:2px solid var(--line);box-shadow:none}
-button.big{width:100%;font-size:20px;padding:16px;margin-top:8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0}
-.chips li{background:var(--bg);border:2px solid var(--green);border-radius:999px;padding:6px 12px;font-weight:800}
-.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.names button{background:var(--red);box-shadow:0 4px 0 var(--red2);padding:16px 10px}
-.names button.sealed{opacity:.55}
-.msg{color:var(--red);font-weight:800;min-height:1.3em;margin:8px 0 0}
-.badge{display:inline-block;background:var(--bg);border:2px solid var(--gold);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,5,10,.72);padding:18px;z-index:20}
+select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a9bdb0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+/* buttons */
+.btn{--c1:#34d399;--c2:#15803d;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  font:inherit;font-weight:700;font-size:15px;letter-spacing:.01em;cursor:pointer;border:0;color:#fff;padding:13px 22px;border-radius:14px;
+  background:linear-gradient(180deg,var(--c1),var(--c2));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -2px 0 rgba(0,0,0,.2),0 12px 26px -10px var(--c2);
+  transition:transform .15s,filter .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px) scale(.98);filter:brightness(.96)}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.btn .ic{width:18px;height:18px}
+.btn.primary{--c1:#fb4a6a;--c2:#be123c}
+.btn.gold{--c1:#fcd34d;--c2:#d99a0b;color:#3a2600}
+.btn.ghost{background:var(--glass);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(8px)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--gold)}
+.btn.lg{width:100%;padding:18px 24px;font-size:17px;border-radius:16px}
+.btn.sm{padding:9px 14px;font-size:13px;border-radius:11px}
+.btn.shine::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:140%}}
+.sound{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:14px;z-index:50;width:44px;height:44px;padding:0;border-radius:50%}
+/* lobby */
+.lobby-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.code{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.18em;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);background:rgba(245,196,81,.1)}
+.invite{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--field);border:1px dashed var(--line);border-radius:14px;padding:8px 8px 8px 14px;margin:0 0 14px}
+.invite span{font-size:13px;color:var(--muted);word-break:break-all}
+.count{color:var(--muted);font-weight:700;font-size:14px;margin:14px 0 8px;display:flex;align-items:center;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;padding:0;margin:0 0 16px}
+.chips li{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 5px;border-radius:999px;font-weight:700;background:var(--glass);border:1px solid var(--line);animation:pop .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(145deg,#fb4a6a,#be123c);flex:none}
+.chips li:nth-child(3n+2) .av,.rig-row:nth-child(3n+2) .av{background:linear-gradient(145deg,#34d399,#15803d)}
+.chips li:nth-child(3n) .av,.rig-row:nth-child(3n) .av{background:linear-gradient(145deg,#fcd34d,#d99a0b);color:#3a2600}
+.wait{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--muted);font-weight:600;margin:6px 0 0}
+.msg{color:var(--err);font-weight:700;min-height:1.3em;margin:10px 0 0;font-size:14px}
+/* gift tiles */
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:14px}
+.tile{--g:#e11d48;--r:#fcd34d;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 14px;cursor:pointer;
+  font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:22px;
+  transition:transform .2s,border-color .2s,box-shadow .2s}
+.tile:nth-child(4n+2){--g:#15803d;--r:#fecaca}.tile:nth-child(4n+3){--g:#2563eb;--r:#fcd34d}.tile:nth-child(4n){--g:#f5f1e8;--r:#e11d48}
+.tile .art{width:76px;height:76px;filter:drop-shadow(0 10px 12px rgba(0,0,0,.35));transition:transform .3s}
+.tile:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 16px 30px -14px var(--gold)}
+.tile:hover .art{transform:rotate(-6deg) scale(1.06)}
+.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tile .lk{position:absolute;top:10px;right:10px;width:18px;height:18px;color:var(--muted)}
+.tile.sealed{opacity:.5}.tile.sealed .art{filter:grayscale(.7)}
+/* modals */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,10,7,.72);backdrop-filter:blur(6px);padding:18px;z-index:60}
 .modal.on{display:flex}
-.panel{background:var(--card);border:4px solid var(--gold);border-radius:28px;padding:22px;max-width:460px;width:100%;max-height:88vh;overflow:auto;text-align:center}
-.big-name{font-family:"Mountains of Christmas",Georgia,serif;font-size:52px;color:var(--red);margin:10px 0}
-.rig-row{background:var(--bg);border-radius:14px;padding:10px;margin-bottom:8px;text-align:left}
-.ban-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.ban-list label{font-size:13px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 9px;display:flex;gap:4px;align-items:center}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:28px 24px;max-width:480px;width:100%;max-height:90vh;overflow:auto;text-align:center;
+  box-shadow:0 0 0 1px rgba(245,196,81,.35),0 0 70px -10px rgba(245,196,81,.4),var(--shadow);animation:rise .35s cubic-bezier(.2,1.3,.4,1)}
+@keyframes rise{from{transform:translateY(24px) scale(.94);opacity:0}}
+.panel h2{justify-content:center;margin-bottom:6px}
+.eyebrow{color:var(--muted);font-weight:600;margin:0}
+.big-name{font-family:"Fraunces",Georgia,serif;font-weight:800;font-size:clamp(44px,13vw,64px);line-height:1.05;letter-spacing:-.02em;margin:10px 0 16px;word-break:break-word;
+  background:linear-gradient(100deg,#fb4a6a,#f5c451,#fb4a6a,#f5c451);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 3s linear infinite}
+@keyframes shimmer{to{background-position:-300% 0}}
+.reveal-gift{width:84px;height:84px;margin:0 auto 4px;display:block;--g:#e11d48;--r:#fcd34d;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(4deg)}}
+.pass{width:200px;text-align:center;letter-spacing:.5em;font-size:24px;font-weight:800;padding-left:calc(16px + .5em)}
+.timer{height:6px;border-radius:99px;background:var(--glass);overflow:hidden;margin:6px 0 8px}
+.timer i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--red));transform-origin:left}
+@keyframes drain{to{transform:scaleX(0)}}
+/* elf workshop */
+.sheet{display:flex;flex-direction:column;padding:0;max-width:580px;text-align:left;overflow:hidden}
+.sheet-head{padding:24px 24px 16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(34,197,94,.14),transparent)}
+.sheet-head h2{justify-content:flex-start;margin:0 0 6px}
+.sheet-head h2 .badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#fcd34d,#d99a0b);color:#3a2600;box-shadow:0 8px 18px -8px #d99a0b}
+.sheet-head h2 .badge .ic{color:#3a2600;width:22px;height:22px}
+.sheet-head p{margin:0;color:var(--muted);font-size:14px;font-weight:600}
+.pills{display:flex;gap:8px;margin-top:14px}
+.pill{font-size:12px;font-weight:800;padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.pill.on{background:rgba(245,196,81,.15);border-color:var(--gold);color:var(--gold)}
+.sheet-body{overflow:auto;padding:16px 24px;display:flex;flex-direction:column;gap:12px}
+.rig-row{background:var(--glass);border:1px solid var(--line);border-radius:20px;padding:14px;transition:border-color .2s,box-shadow .2s}
+.rig-row.set{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,196,81,.12)}
+.rig-head{display:flex;align-items:center;gap:12px}
+.rig-head .who{flex:1;min-width:0;line-height:1.2}
+.rig-head b{display:block;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rig-head small{color:var(--muted);font-weight:600}
+.rig-head select{width:150px;padding-top:10px;padding-bottom:10px}
+.ban-label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:700;margin:12px 0 8px}
+.ban-label .ic{width:14px;height:14px}
+.ban-list{display:flex;flex-wrap:wrap;gap:6px}
+.ban{position:relative;cursor:pointer}
+.ban input{position:absolute;opacity:0;width:0;height:0;min-width:0;padding:0;border:0}
+.ban span{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--muted);transition:all .15s}
+.ban span .ic{width:13px;height:13px;opacity:0;width:0;transition:all .15s}
+.ban:hover span{border-color:var(--err)}
+.ban input:checked+span{background:rgba(225,29,72,.18);border-color:var(--red);color:var(--err);text-decoration:line-through}
+.ban input:checked+span .ic{opacity:1;width:13px}
+.ban input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.sheet-foot{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:16px 24px;border-top:1px solid var(--line);background:var(--panel)}
+.sheet-foot .msg{margin:0;flex:1;text-align:left}
+.confetti{position:fixed;top:-10px;width:9px;height:14px;z-index:80;pointer-events:none;border-radius:2px;animation:conf 1.8s ease-out forwards}
+@keyframes conf{to{transform:translate3d(var(--x),105vh,0) rotate(var(--r))}}
+@media (max-width:480px){.rig-head{flex-wrap:wrap}.rig-head select{width:100%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#snow{display:none}}
 </style>
 </head>
 <body>
+<!-- icon + art sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#0f5132"/></linearGradient>
+  </defs>
+  <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2v20M4.9 7l14.2 10M4.9 17 19.1 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3 9.5l3.5.8L6 14M21 9.5l-3.5.8.5 3.7"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/><circle cx="9" cy="7" r="4"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m15 4 5 5L8 21l-5-5zM13 6l5 5M5 3v3M3.5 4.5h3M19 17v3M17.5 18.5h3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.2L5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2 7 9h3l-4 6h3l-5 6h16l-5-6h3l-4-6h3zM12 21v2"/></symbol>
+  <symbol id="art-gift" viewBox="0 0 64 64">
+    <rect x="9" y="28" width="46" height="29" rx="4" fill="var(--g)"/><rect x="9" y="28" width="46" height="29" rx="4" fill="#000" opacity=".14"/>
+    <rect x="5" y="19" width="54" height="13" rx="4" fill="var(--g)"/><rect x="5" y="19" width="54" height="6" rx="3" fill="#fff" opacity=".25"/>
+    <rect x="28" y="19" width="8" height="38" fill="var(--r)"/>
+    <path d="M32 19C26 4 11 8 18 16c3 4 9 3 14 3zM32 19C38 4 53 8 46 16c-3 4-9 3-14 3z" fill="var(--r)"/><circle cx="32" cy="18" r="4.2" fill="var(--r)"/><circle cx="32" cy="18" r="4.2" fill="#000" opacity=".12"/>
+  </symbol>
+</svg>
+<div id="snow" aria-hidden="true"></div>
+<button class="btn ghost sound" id="soundBtn" type="button" aria-label="Toggle sound"><svg class="ic" id="soundIc"><use href="#i-vol"/></svg></button>
+
 <main>
-  <h1>Secret Santa</h1>
-  <p class="sub" id="roomBar">Start a room as host, or open an invite link.</p>
+  <div class="hero">
+    <div class="badge-tree">
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <path d="M48 16 66 42H56L74 64H60L82 86H14L36 64H22L40 42H30Z" fill="url(#tg)"/>
+        <rect x="42" y="86" width="12" height="8" rx="2" fill="#8a5a36"/>
+        <path d="M33 56Q48 66 66 54" fill="none" stroke="#fcd34d" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+        <path d="M48 3l3 6.2 6.8 1-4.9 4.8 1.2 6.8L48 18.4l-6.1 3.4 1.2-6.8-4.9-4.8 6.8-1z" fill="#fcd34d"/>
+        <circle class="twk" cx="40" cy="58" r="3.4" fill="#fb4a6a"/><circle class="twk" cx="58" cy="62" r="3.4" fill="#fcd34d"/>
+        <circle class="twk" cx="30" cy="76" r="3.4" fill="#60a5fa"/><circle class="twk" cx="52" cy="78" r="3.4" fill="#fb4a6a"/>
+        <circle class="twk" cx="66" cy="80" r="3.4" fill="#fcd34d"/><circle class="twk" cx="48" cy="46" r="3" fill="#60a5fa"/>
+      </svg>
+    </div>
+    <h1>Secret Santa</h1>
+    <p class="sub" id="roomBar">Start a room as host, or open an invite link.</p>
+  </div>
 
   <section class="card" id="homeCard">
-    <h2>Room</h2>
+    <h2><svg class="ic"><use href="#i-tree"/></svg>Room</h2>
     <div class="row">
-      <button class="red" id="createRoomBtn" type="button">Create Room (I’m Host)</button>
-      <input id="joinCodeIn" placeholder="6-letter code" maxlength="6" style="max-width:160px;text-transform:uppercase">
-      <button id="goRoomBtn" type="button">Open Room</button>
+      <button class="btn primary lg shine" id="createRoomBtn" type="button"><svg class="ic"><use href="#i-plus"/></svg>Create Room (I’m Host)</button>
+    </div>
+    <div class="row">
+      <input id="joinCodeIn" placeholder="6-letter code" maxlength="6" style="text-transform:uppercase;letter-spacing:.2em">
+      <button class="btn green" id="goRoomBtn" type="button">Open Room<svg class="ic"><use href="#i-arrow"/></svg></button>
     </div>
     <p class="msg" id="homeMsg"></p>
   </section>
 
   <section class="card" id="lobbyCard" hidden>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <h2>Lobby</h2>
-      <span class="badge" id="roomCodeBadge"></span>
+    <div class="lobby-top">
+      <h2><svg class="ic"><use href="#i-users"/></svg>Lobby</h2>
+      <span class="code" id="roomCodeBadge"></span>
     </div>
-    <p id="inviteText"></p>
+    <div class="invite"><span id="inviteText"></span><button class="btn ghost sm" id="copyBtn" type="button"><svg class="ic"><use href="#i-link"/></svg><span id="copyLbl">Copy link</span></button></div>
     <form class="row" id="joinForm">
       <input id="nameIn" placeholder="Your name" maxlength="24" required>
-      <input id="passIn" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="4-digit passkey" required style="max-width:160px">
-      <button type="submit">Join</button>
+      <input id="passIn" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="4-digit passkey" required style="max-width:170px">
+      <button class="btn green" type="submit"><svg class="ic"><use href="#i-gift"/></svg>Join</button>
     </form>
+    <div class="count"><svg class="ic"><use href="#i-snow"/></svg><span id="countText">No one has joined yet</span></div>
     <ul class="chips" id="chips"></ul>
     <div id="hostControls" hidden>
-      <div class="row">
-        <button class="ghost" id="openWorkshopBtn" type="button">Elf Workshop (Host Only)</button>
-      </div>
-      <button class="big red" id="drawBtn" type="button">Draw the names!</button>
+      <div class="row"><button class="btn ghost" id="openWorkshopBtn" type="button"><svg class="ic"><use href="#i-wand"/></svg>Elf Workshop (Host Only)</button></div>
+      <button class="btn primary lg shine" id="drawBtn" type="button"><svg class="ic"><use href="#i-sparkles"/></svg>Draw the names</button>
     </div>
-    <p id="waitText" class="sub">Waiting for the host to draw names…</p>
+    <p id="waitText" class="wait"><svg class="ic"><use href="#i-bell"/></svg>Waiting for the host to draw names…</p>
     <p class="msg" id="lobbyMsg"></p>
   </section>
 
   <section class="card" id="resultsCard" hidden>
-    <h2>Tap your name to peek</h2>
+    <h2><svg class="ic"><use href="#i-gift"/></svg>Tap your gift to peek</h2>
     <div class="names" id="namesGrid"></div>
     <p class="msg" id="resultsMsg"></p>
   </section>
@@ -85,47 +259,121 @@ button.big{width:100%;font-size:20px;padding:16px;margin-top:8px}
 
 <div class="modal" id="revealModal">
   <div class="panel">
+    <svg class="reveal-gift"><use href="#art-gift"/></svg>
     <h2 id="revTitle"></h2>
     <div id="revPassStep">
-      <p>Enter your 4-digit passkey:</p>
-      <input id="revPassIn" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" style="width:170px;text-align:center;letter-spacing:.3em">
+      <p class="eyebrow">Enter your 4-digit passkey</p>
+      <div class="row" style="justify-content:center;margin:14px 0 0"><input class="pass" id="revPassIn" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4"></div>
       <p class="msg" id="revMsg"></p>
       <div class="row" style="justify-content:center;margin-top:10px">
-        <button id="revUnlockBtn" type="button">Unlock</button>
-        <button class="ghost" id="revCloseBtn" type="button">Cancel</button>
+        <button class="btn primary" id="revUnlockBtn" type="button"><svg class="ic"><use href="#i-unlock"/></svg>Unlock</button>
+        <button class="btn ghost" id="revCloseBtn" type="button">Cancel</button>
       </div>
     </div>
     <div id="revShowStep" hidden>
-      <p>You’re Santa for…</p>
+      <p class="eyebrow">You’re Santa for</p>
       <div class="big-name" id="targetName"></div>
-      <p id="revTimerText"></p>
-      <button id="revSealBtn" type="button">Hide & Seal</button>
+      <div class="timer"><i id="revBar"></i></div>
+      <p class="eyebrow" id="revTimerText" style="margin-bottom:16px"></p>
+      <button class="btn gold" id="revSealBtn" type="button"><svg class="ic"><use href="#i-lock"/></svg>Hide &amp; Seal</button>
     </div>
   </div>
 </div>
 
 <div class="modal" id="workshopModal">
-  <div class="panel">
-    <h2>Elf Workshop (Host)</h2>
-    <div id="rigList"></div>
-    <p class="msg" id="rigMsg"></p>
-    <div class="row" style="justify-content:center">
-      <button id="rigSaveBtn" type="button">Save Rules</button>
-      <button class="ghost" id="rigCloseBtn" type="button">Close</button>
+  <div class="panel sheet">
+    <div class="sheet-head">
+      <h2><span class="badge"><svg class="ic"><use href="#i-wand"/></svg></span>Elf Workshop</h2>
+      <p>Fix who gives to whom, or block pairings you want to avoid. Set these before you draw.</p>
+      <div class="pills" id="rigSummary"></div>
+    </div>
+    <div class="sheet-body" id="rigList"></div>
+    <div class="sheet-foot">
+      <p class="msg" id="rigMsg"></p>
+      <button class="btn ghost sm" id="rigClearBtn" type="button">Clear all</button>
+      <button class="btn ghost" id="rigCloseBtn" type="button">Close</button>
+      <button class="btn green" id="rigSaveBtn" type="button"><svg class="ic"><use href="#i-check"/></svg>Save rules</button>
     </div>
   </div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic = (n) => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const initial = (n) => esc(([...String(n).trim()][0] || "?").toUpperCase());
 const params = new URLSearchParams(location.search);
 let roomCode = (params.get("room") || "").toUpperCase();
-let state = null;
-let pollId = null;
-let curPerson = null;
-let curPasskey = "";
-let hideTimer = null;
+let state = null, pollId = null, curPerson = null, curPasskey = "", hideTimer = null, lastCount = 0;
 
+/* ---------- sound: everything synthesized with Web Audio, no files ---------- */
+const Sfx = (() => {
+  let ctx, master, muted = false;
+  try { muted = localStorage.getItem("santa_muted") === "1"; } catch {}
+  const N = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, C6: 1046.5, E6: 1318.5, G6: 1568, C7: 2093 };
+  const init = () => {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+    }
+    if (ctx.state === "suspended") ctx.resume();
+    return true;
+  };
+  const tone = (f, t, d, type = "sine", g = 0.2) => {
+    const o = ctx.createOscillator(), e = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(e); e.connect(master); o.start(t); o.stop(t + d + 0.05);
+  };
+  const box = (f, t, d = 0.7, g = 0.2) => { tone(f, t, d, "sine", g); tone(f * 2, t, d * 0.5, "triangle", g * 0.3); tone(f * 4.01, t, d * 0.2, "sine", g * 0.12); };
+  const bells = (t, n = 6, g = 0.05) => { for (let i = 0; i < n; i++) { const tt = t + i * 0.05 + Math.random() * 0.02; [3136, 4186, 5274, 6272].forEach(f => tone(f * (1 + Math.random() * 0.012), tt, 0.16, "sine", g)); } };
+  const song = {
+    tick: t => tone(2400, t, 0.05, "sine", 0.06),
+    chime: t => { box(N.E6, t, 0.8, 0.16); box(N.G6, t + 0.1, 0.9, 0.14); },
+    join: t => { box(N.G5, t, 0.6); box(N.C6, t + 0.09, 0.6); box(N.E6, t + 0.18, 0.9); bells(t + 0.18, 5); },
+    draw: t => { // opening phrase of "Jingle Bells" (public domain) on a music box with sleigh bells
+      const s = [[N.E5, 0, .3], [N.E5, .22, .3], [N.E5, .44, .6], [N.E5, .99, .3], [N.E5, 1.21, .3], [N.E5, 1.43, .6],
+        [N.E5, 1.98, .3], [N.G5, 2.2, .3], [N.C5, 2.5, .4], [N.D5, 2.85, .3], [N.E5, 3.1, 1.2]];
+      s.forEach(([f, o, d]) => { box(f, t + o, d + 0.4, 0.22); box(f / 2, t + o, d + 0.3, 0.08); });
+      for (let b = 0; b < 8; b++) bells(t + b * 0.44, 4, 0.035);
+      bells(t + 3.1, 10, 0.05);
+    },
+    unlock: t => { [N.C6, N.E6, N.G6, N.C7].forEach((f, i) => box(f, t + i * 0.07, 0.9, 0.17)); bells(t + 0.2, 8, 0.05); },
+    seal: t => { box(N.G5, t, 0.4, 0.16); box(N.C5, t + 0.12, 0.7, 0.18); tone(180, t + 0.2, 0.06, "triangle", 0.12); },
+    error: t => { tone(220, t, 0.2, "triangle", 0.18); tone(165, t + 0.12, 0.3, "triangle", 0.18); },
+  };
+  return {
+    get muted() { return muted; },
+    play(name) { if (muted || !init()) return; song[name](ctx.currentTime + 0.01); },
+    toggle() { muted = !muted; try { localStorage.setItem("santa_muted", muted ? "1" : "0"); } catch {} if (!muted) this.play("chime"); return muted; }
+  };
+})();
+function syncSoundIcon() { $("soundIc").innerHTML = `<use href="#i-${Sfx.muted ? "mute" : "vol"}"/>`; $("soundBtn").setAttribute("aria-pressed", String(!Sfx.muted)); }
+$("soundBtn").onclick = () => { Sfx.toggle(); syncSoundIcon(); };
+syncSoundIcon();
+document.addEventListener("click", (e) => { if (e.target.closest("button") && !e.target.closest("#soundBtn")) Sfx.play("tick"); });
+
+/* ---------- decorations ---------- */
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+if (!calm) {
+  $("snow").innerHTML = Array.from({ length: 42 }, () => {
+    const s = 2 + Math.random() * 5;
+    return `<i class="flake" style="left:${Math.random() * 100}%;width:${s}px;height:${s}px;opacity:${0.35 + Math.random() * 0.55};--dx:${(Math.random() * 120 - 60) | 0}px;animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 16}s"></i>`;
+  }).join("");
+}
+function confetti() {
+  if (calm) return;
+  const cols = ["#fb4a6a", "#fcd34d", "#34d399", "#60a5fa", "#ffffff"];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.cssText = `left:${40 + Math.random() * 20}%;background:${cols[i % 5]};--x:${(Math.random() * 90 - 45) | 0}vw;--r:${(Math.random() * 900) | 0}deg;animation-delay:${(Math.random() * 0.25).toFixed(2)}s;animation-duration:${1.4 + Math.random()}s`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 3000);
+  }
+}
+
+/* ---------- app logic ---------- */
 function hostKey() { return `santa_host_${roomCode}`; }
 function isHost() { return !!(roomCode && localStorage.getItem(hostKey())); }
 
@@ -149,25 +397,31 @@ async function refreshRoom() {
   if (!roomCode) return;
   const data = await api(`/api/rooms/${roomCode}`);
   state = data;
+  const n = data.participants.length;
   $("homeCard").hidden = true;
-  $("roomCodeBadge").textContent = `Room: ${roomCode}`;
-  $("inviteText").textContent = `Share link: ${location.href}`;
+  $("roomCodeBadge").textContent = roomCode;
+  $("inviteText").textContent = location.href;
   $("hostControls").hidden = !isHost();
 
   if (data.room.status === "lobby") {
+    $("roomBar").textContent = "Gather everyone, then draw the names.";
     $("lobbyCard").hidden = false;
     $("resultsCard").hidden = true;
     $("waitText").hidden = isHost();
-    $("chips").innerHTML = data.participants.map(p => `<li>${p.name}</li>`).join("");
+    $("countText").textContent = n ? `${n} ${n === 1 ? "person has" : "people have"} joined` : "No one has joined yet";
+    $("chips").innerHTML = data.participants.map(p => `<li><span class="av">${initial(p.name)}</span>${esc(p.name)}</li>`).join("");
+    if (lastCount && n > lastCount) Sfx.play("chime");
+    lastCount = n;
   } else {
+    $("roomBar").textContent = "Names are drawn. Peek at yours only.";
     $("lobbyCard").hidden = true;
     $("resultsCard").hidden = false;
     $("namesGrid").innerHTML = "";
     data.participants.forEach(p => {
       const b = document.createElement("button");
       b.type = "button";
-      b.textContent = p.name + (p.sealed ? " 🔒" : "");
-      b.className = p.sealed ? "sealed" : "";
+      b.className = "tile" + (p.sealed ? " sealed" : "");
+      b.innerHTML = `${p.sealed ? ic("lock").replace('class="ic"', 'class="ic lk"') : ""}<svg class="art" aria-hidden="true"><use href="#art-gift"/></svg><span>${esc(p.name)}</span>`;
       b.onclick = () => openReveal(p);
       $("namesGrid").appendChild(b);
     });
@@ -179,16 +433,23 @@ $("createRoomBtn").onclick = async () => {
     const r = await api("/api/rooms", { method: "POST" });
     localStorage.setItem(`santa_host_${r.code}`, r.hostToken);
     setRoomUrl(r.code);
-    await refreshRoom();
-    startPoll();
-  } catch (e) { $("homeMsg").textContent = e.message; }
+    await refreshRoom(); startPoll(); Sfx.play("chime");
+  } catch (e) { $("homeMsg").textContent = e.message; Sfx.play("error"); }
 };
 
 $("goRoomBtn").onclick = async () => {
   const c = $("joinCodeIn").value.trim().toUpperCase();
   if (!c) return;
   setRoomUrl(c);
-  try { await refreshRoom(); startPoll(); } catch (e) { $("homeMsg").textContent = e.message; }
+  try { await refreshRoom(); startPoll(); } catch (e) { $("homeMsg").textContent = e.message; Sfx.play("error"); }
+};
+
+$("copyBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    $("copyLbl").textContent = "Copied"; Sfx.play("chime");
+    setTimeout(() => $("copyLbl").textContent = "Copy link", 1600);
+  } catch {}
 };
 
 $("joinForm").onsubmit = async (e) => {
@@ -200,25 +461,28 @@ $("joinForm").onsubmit = async (e) => {
       body: JSON.stringify({ name: $("nameIn").value.trim(), passkey: $("passIn").value.trim() })
     });
     $("nameIn").value = ""; $("passIn").value = "";
+    Sfx.play("join");
     await refreshRoom();
-  } catch (err) { $("lobbyMsg").textContent = err.message; }
+  } catch (err) { $("lobbyMsg").textContent = err.message; Sfx.play("error"); }
 };
 
 $("drawBtn").onclick = async () => {
   $("lobbyMsg").textContent = "";
   try {
     await api(`/api/rooms/${roomCode}/draw`, { method: "POST" });
+    Sfx.play("draw"); confetti();
     await refreshRoom();
-  } catch (err) { $("lobbyMsg").textContent = err.message; }
+  } catch (err) { $("lobbyMsg").textContent = err.message; Sfx.play("error"); }
 };
 
 function openReveal(p) {
-  if (p.sealed) { $("resultsMsg").textContent = `${p.name} is already sealed.`; return; }
-  curPerson = p; curPasskey = "";
-  $("revTitle").textContent = `Hi ${p.name}!`;
+  if (p.sealed) { $("resultsMsg").textContent = `${p.name} has already peeked and sealed.`; Sfx.play("error"); return; }
+  curPerson = p; curPasskey = ""; $("resultsMsg").textContent = "";
+  $("revTitle").textContent = `Hi ${p.name}`;
   $("revPassIn").value = ""; $("revMsg").textContent = "";
   $("revPassStep").hidden = false; $("revShowStep").hidden = true;
   $("revealModal").classList.add("on");
+  setTimeout(() => $("revPassIn").focus(), 60);
 }
 
 $("revCloseBtn").onclick = () => { clearTimeout(hideTimer); $("revealModal").classList.remove("on"); };
@@ -233,18 +497,19 @@ $("revUnlockBtn").onclick = async () => {
     curPasskey = passkey;
     $("targetName").textContent = r.targetName;
     $("revPassStep").hidden = true; $("revShowStep").hidden = false;
+    Sfx.play("unlock"); confetti();
+    const bar = $("revBar"); bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "drain 10s linear forwards";
     let left = 10;
-    $("revTimerText").textContent = `Auto-sealing in ${left}s…`;
+    $("revTimerText").textContent = `Auto-sealing in ${left}s`;
     clearTimeout(hideTimer);
     const tick = () => {
       left -= 1;
-      $("revTimerText").textContent = `Auto-sealing in ${left}s…`;
-      if (left <= 0) sealNow();
-      else hideTimer = setTimeout(tick, 1000);
+      $("revTimerText").textContent = `Auto-sealing in ${left}s`;
+      if (left <= 0) sealNow(); else hideTimer = setTimeout(tick, 1000);
     };
     hideTimer = setTimeout(tick, 1000);
   } catch (e) {
-    $("revMsg").textContent = e.message;
+    $("revMsg").textContent = e.message; Sfx.play("error");
     refreshRoom();
   }
 };
@@ -257,10 +522,25 @@ async function sealNow() {
       body: JSON.stringify({ participantId: curPerson.id, passkey: curPasskey })
     });
   } catch {}
+  Sfx.play("seal");
   $("revealModal").classList.remove("on");
   refreshRoom();
 }
 $("revSealBtn").onclick = sealNow;
+
+/* ---------- elf workshop ---------- */
+function rigSummary() {
+  const f = [...document.querySelectorAll("[data-force-g]")].filter(s => s.value).length;
+  const b = document.querySelectorAll("[data-ban-g]:checked").length;
+  $("rigSummary").innerHTML = `<span class="pill ${f ? "on" : ""}">${f} fixed</span><span class="pill ${b ? "on" : ""}">${b} blocked</span>`;
+  document.querySelectorAll(".rig-row").forEach(r => r.classList.toggle("set", !!r.querySelector("[data-force-g]").value));
+}
+$("rigList").onchange = rigSummary;
+$("rigClearBtn").onclick = () => {
+  document.querySelectorAll("[data-force-g]").forEach(s => s.value = "");
+  document.querySelectorAll("[data-ban-g]").forEach(c => c.checked = false);
+  rigSummary();
+};
 
 $("openWorkshopBtn").onclick = async () => {
   if (!isHost() || !state) return;
@@ -269,17 +549,21 @@ $("openWorkshopBtn").onclick = async () => {
   const banned = {};
   rules.filter(r => r.kind === "ban").forEach(r => (banned[r.giver_id] ||= new Set()).add(r.target_id));
   const people = state.participants;
-  $("rigList").innerHTML = people.map(g => {
-    const opts = ['<option value="">Random</option>'].concat(
-      people.filter(t => t.id !== g.id).map(t => `<option value="${t.id}" ${forced[g.id] === t.id ? "selected" : ""}>${t.name}</option>`)
-    ).join("");
-    const bans = people.filter(t => t.id !== g.id).map(t =>
-      `<label><input type="checkbox" data-ban-g="${g.id}" value="${t.id}" ${banned[g.id]?.has(t.id) ? "checked" : ""}>${t.name}</label>`
-    ).join("");
-    return `<div class="rig-row"><b>${g.name} gives to:</b> <select data-force-g="${g.id}">${opts}</select><div class="ban-list">${bans}</div></div>`;
-  }).join("");
+  $("rigList").innerHTML = people.length < 2
+    ? `<p class="eyebrow" style="text-align:center;padding:24px 0">Add at least two people to set rules.</p>`
+    : people.map(g => {
+      const others = people.filter(t => t.id !== g.id);
+      const opts = ['<option value="">Random</option>'].concat(
+        others.map(t => `<option value="${t.id}" ${forced[g.id] === t.id ? "selected" : ""}>${esc(t.name)}</option>`)).join("");
+      const bans = others.map(t =>
+        `<label class="ban"><input type="checkbox" data-ban-g="${g.id}" value="${t.id}" ${banned[g.id]?.has(t.id) ? "checked" : ""}><span>${ic("ban")}${esc(t.name)}</span></label>`).join("");
+      return `<div class="rig-row"><div class="rig-head"><span class="av">${initial(g.name)}</span><div class="who"><b>${esc(g.name)}</b><small>gives a gift to</small></div><select data-force-g="${g.id}" aria-label="Recipient for ${esc(g.name)}">${opts}</select></div>
+        <div class="ban-label">${ic("ban")}Cannot draw</div><div class="ban-list">${bans}</div></div>`;
+    }).join("");
   $("rigMsg").textContent = "";
+  rigSummary();
   $("workshopModal").classList.add("on");
+  Sfx.play("chime");
 };
 $("rigCloseBtn").onclick = () => $("workshopModal").classList.remove("on");
 $("rigSaveBtn").onclick = async () => {
@@ -292,8 +576,9 @@ $("rigSaveBtn").onclick = async () => {
   });
   try {
     await api(`/api/rooms/${roomCode}/rig`, { method: "PUT", body: JSON.stringify({ rules }) });
+    Sfx.play("join");
     $("workshopModal").classList.remove("on");
-  } catch (e) { $("rigMsg").textContent = e.message; }
+  } catch (e) { $("rigMsg").textContent = e.message; Sfx.play("error"); }
 };
 
 function startPoll() {
