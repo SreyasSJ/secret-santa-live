@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e5;--bg2:#ffe3d6;--ink:#3b1018;--card:#fff;--red:#c8102e;--red2:#9b0b22;--green:#14683a;--gold:#f2b705;--muted:#7d5560;--line:#f0cdb8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f2a1e;--bg2:#1c0b10;--ink:#fff3dc;--card:#1b3a2b;--muted:#e6c9b4;--line:#2f5a43}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Nunito",system-ui,sans-serif;font-weight:600;color:var(--ink);background:radial-gradient(circle at 20% 0%,var(--bg2),transparent 55%),var(--bg)}
+main{max-width:640px;margin:0 auto;padding:32px 18px 48px}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(44px,11vw,68px);line-height:1;margin:0;text-align:center;color:var(--red);text-shadow:3px 3px 0 var(--gold)}
+.sub{text-align:center;color:var(--muted);margin:6px 0 20px;font-weight:800}
+.card{background:var(--card);border:3px dashed var(--red);border-radius:26px;padding:20px;margin-bottom:16px;box-shadow:0 8px 0 var(--red2)}
+.card h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:30px;margin:0 0 12px;color:var(--green)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+input,select{font:inherit;font-weight:800;padding:12px 14px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink)}
+input{flex:1;min-width:140px}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:999px;padding:12px 18px;color:#fff;background:var(--green);box-shadow:0 4px 0 #0b4526}
+button.red{background:var(--red);box-shadow:0 4px 0 var(--red2)}
+button.ghost{background:transparent;color:var(--muted);border:2px solid var(--line);box-shadow:none}
+button.big{width:100%;font-size:20px;padding:16px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0}
+.chips li{background:var(--bg);border:2px solid var(--green);border-radius:999px;padding:6px 12px;font-weight:800}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.names button{background:var(--red);box-shadow:0 4px 0 var(--red2);padding:16px 10px}
+.names button.sealed{opacity:.55}
+.msg{color:var(--red);font-weight:800;min-height:1.3em;margin:8px 0 0}
+.badge{display:inline-block;background:var(--bg);border:2px solid var(--gold);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(20,5,10,.72);padding:18px;z-index:20}
+.modal.on{display:flex}
+.panel{background:var(--card);border:4px solid var(--gold);border-radius:28px;padding:22px;max-width:460px;width:100%;max-height:88vh;overflow:auto;text-align:center}
+.big-name{font-family:"Mountains of Christmas",Georgia,serif;font-size:52px;color:var(--red);margin:10px 0}
+.rig-row{background:var(--bg);border-radius:14px;padding:10px;margin-bottom:8px;text-align:left}
+.ban-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ban-list label{font-size:13px;background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 9px;display:flex;gap:4px;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>Secret Santa</h1>
+  <p class="sub" id="roomBar">Start a room as host, or open an invite link.</p>
+
+  <section class="card" id="homeCard">
+    <h2>Room</h2>
+    <div class="row">
+      <button class="red" id="createRoomBtn" type="button">Create Room (I’m Host)</button>
+      <input id="joinCodeIn" placeholder="6-letter code" maxlength="6" style="max-width:160px;text-transform:uppercase">
+      <button id="goRoomBtn" type="button">Open Room</button>
+    </div>
+    <p class="msg" id="homeMsg"></p>
+  </section>
+
+  <section class="card" id="lobbyCard" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <h2>Lobby</h2>
+      <span class="badge" id="roomCodeBadge"></span>
+    </div>
+    <p id="inviteText"></p>
+    <form class="row" id="joinForm">
+      <input id="nameIn" placeholder="Your name" maxlength="24" required>
+      <input id="passIn" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="4-digit passkey" required style="max-width:160px">
+      <button type="submit">Join</button>
+    </form>
+    <ul class="chips" id="chips"></ul>
+    <div id="hostControls" hidden>
+      <div class="row">
+        <button class="ghost" id="openWorkshopBtn" type="button">Elf Workshop (Host Only)</button>
+      </div>
+      <button class="big red" id="drawBtn" type="button">Draw the names!</button>
+    </div>
+    <p id="waitText" class="sub">Waiting for the host to draw names…</p>
+    <p class="msg" id="lobbyMsg"></p>
+  </section>
+
+  <section class="card" id="resultsCard" hidden>
+    <h2>Tap your name to peek</h2>
+    <div class="names" id="namesGrid"></div>
+    <p class="msg" id="resultsMsg"></p>
+  </section>
+</main>
+
+<div class="modal" id="revealModal">
+  <div class="panel">
+    <h2 id="revTitle"></h2>
+    <div id="revPassStep">
+      <p>Enter your 4-digit passkey:</p>
+      <input id="revPassIn" type="password" inputmode="numeric" pattern="\d{4}" maxlength="4" style="width:170px;text-align:center;letter-spacing:.3em">
+      <p class="msg" id="revMsg"></p>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button id="revUnlockBtn" type="button">Unlock</button>
+        <button class="ghost" id="revCloseBtn" type="button">Cancel</button>
+      </div>
+    </div>
+    <div id="revShowStep" hidden>
+      <p>You’re Santa for…</p>
+      <div class="big-name" id="targetName"></div>
+      <p id="revTimerText"></p>
+      <button id="revSealBtn" type="button">Hide & Seal</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="workshopModal">
+  <div class="panel">
+    <h2>Elf Workshop (Host)</h2>
+    <div id="rigList"></div>
+    <p class="msg" id="rigMsg"></p>
+    <div class="row" style="justify-content:center">
+      <button id="rigSaveBtn" type="button">Save Rules</button>
+      <button class="ghost" id="rigCloseBtn" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+let roomCode = (params.get("room") || "").toUpperCase();
+let state = null;
+let pollId = null;
+let curPerson = null;
+let curPasskey = "";
+let hideTimer = null;
+
+function hostKey() { return `santa_host_${roomCode}`; }
+function isHost() { return !!(roomCode && localStorage.getItem(hostKey())); }
+
+async function api(path, opts = {}) {
+  const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+  if (isHost()) headers["x-host-token"] = localStorage.getItem(hostKey());
+  const res = await fetch(path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+
+function setRoomUrl(code) {
+  roomCode = code;
+  const u = new URL(location.href);
+  u.searchParams.set("room", code);
+  history.replaceState(null, "", u.toString());
+}
+
+async function refreshRoom() {
+  if (!roomCode) return;
+  const data = await api(`/api/rooms/${roomCode}`);
+  state = data;
+  $("homeCard").hidden = true;
+  $("roomCodeBadge").textContent = `Room: ${roomCode}`;
+  $("inviteText").textContent = `Share link: ${location.href}`;
+  $("hostControls").hidden = !isHost();
+
+  if (data.room.status === "lobby") {
+    $("lobbyCard").hidden = false;
+    $("resultsCard").hidden = true;
+    $("waitText").hidden = isHost();
+    $("chips").innerHTML = data.participants.map(p => `<li>${p.name}</li>`).join("");
+  } else {
+    $("lobbyCard").hidden = true;
+    $("resultsCard").hidden = false;
+    $("namesGrid").innerHTML = "";
+    data.participants.forEach(p => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = p.name + (p.sealed ? " 🔒" : "");
+      b.className = p.sealed ? "sealed" : "";
+      b.onclick = () => openReveal(p);
+      $("namesGrid").appendChild(b);
+    });
+  }
+}
+
+$("createRoomBtn").onclick = async () => {
+  try {
+    const r = await api("/api/rooms", { method: "POST" });
+    localStorage.setItem(`santa_host_${r.code}`, r.hostToken);
+    setRoomUrl(r.code);
+    await refreshRoom();
+    startPoll();
+  } catch (e) { $("homeMsg").textContent = e.message; }
+};
+
+$("goRoomBtn").onclick = async () => {
+  const c = $("joinCodeIn").value.trim().toUpperCase();
+  if (!c) return;
+  setRoomUrl(c);
+  try { await refreshRoom(); startPoll(); } catch (e) { $("homeMsg").textContent = e.message; }
+};
+
+$("joinForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("lobbyMsg").textContent = "";
+  try {
+    await api(`/api/rooms/${roomCode}/join`, {
+      method: "POST",
+      body: JSON.stringify({ name: $("nameIn").value.trim(), passkey: $("passIn").value.trim() })
+    });
+    $("nameIn").value = ""; $("passIn").value = "";
+    await refreshRoom();
+  } catch (err) { $("lobbyMsg").textContent = err.message; }
+};
+
+$("drawBtn").onclick = async () => {
+  $("lobbyMsg").textContent = "";
+  try {
+    await api(`/api/rooms/${roomCode}/draw`, { method: "POST" });
+    await refreshRoom();
+  } catch (err) { $("lobbyMsg").textContent = err.message; }
+};
+
+function openReveal(p) {
+  if (p.sealed) { $("resultsMsg").textContent = `${p.name} is already sealed.`; return; }
+  curPerson = p; curPasskey = "";
+  $("revTitle").textContent = `Hi ${p.name}!`;
+  $("revPassIn").value = ""; $("revMsg").textContent = "";
+  $("revPassStep").hidden = false; $("revShowStep").hidden = true;
+  $("revealModal").classList.add("on");
+}
+
+$("revCloseBtn").onclick = () => { clearTimeout(hideTimer); $("revealModal").classList.remove("on"); };
+
+$("revUnlockBtn").onclick = async () => {
+  const passkey = $("revPassIn").value.trim();
+  try {
+    const r = await api(`/api/rooms/${roomCode}/reveal`, {
+      method: "POST",
+      body: JSON.stringify({ participantId: curPerson.id, passkey })
+    });
+    curPasskey = passkey;
+    $("targetName").textContent = r.targetName;
+    $("revPassStep").hidden = true; $("revShowStep").hidden = false;
+    let left = 10;
+    $("revTimerText").textContent = `Auto-sealing in ${left}s…`;
+    clearTimeout(hideTimer);
+    const tick = () => {
+      left -= 1;
+      $("revTimerText").textContent = `Auto-sealing in ${left}s…`;
+      if (left <= 0) sealNow();
+      else hideTimer = setTimeout(tick, 1000);
+    };
+    hideTimer = setTimeout(tick, 1000);
+  } catch (e) {
+    $("revMsg").textContent = e.message;
+    refreshRoom();
+  }
+};
+
+async function sealNow() {
+  clearTimeout(hideTimer);
+  try {
+    await api(`/api/rooms/${roomCode}/seal`, {
+      method: "POST",
+      body: JSON.stringify({ participantId: curPerson.id, passkey: curPasskey })
+    });
+  } catch {}
+  $("revealModal").classList.remove("on");
+  refreshRoom();
+}
+$("revSealBtn").onclick = sealNow;
+
+$("openWorkshopBtn").onclick = async () => {
+  if (!isHost() || !state) return;
+  const { rules } = await api(`/api/rooms/${roomCode}/rig`);
+  const forced = Object.fromEntries(rules.filter(r => r.kind === "force").map(r => [r.giver_id, r.target_id]));
+  const banned = {};
+  rules.filter(r => r.kind === "ban").forEach(r => (banned[r.giver_id] ||= new Set()).add(r.target_id));
+  const people = state.participants;
+  $("rigList").innerHTML = people.map(g => {
+    const opts = ['<option value="">Random</option>'].concat(
+      people.filter(t => t.id !== g.id).map(t => `<option value="${t.id}" ${forced[g.id] === t.id ? "selected" : ""}>${t.name}</option>`)
+    ).join("");
+    const bans = people.filter(t => t.id !== g.id).map(t =>
+      `<label><input type="checkbox" data-ban-g="${g.id}" value="${t.id}" ${banned[g.id]?.has(t.id) ? "checked" : ""}>${t.name}</label>`
+    ).join("");
+    return `<div class="rig-row"><b>${g.name} gives to:</b> <select data-force-g="${g.id}">${opts}</select><div class="ban-list">${bans}</div></div>`;
+  }).join("");
+  $("rigMsg").textContent = "";
+  $("workshopModal").classList.add("on");
+};
+$("rigCloseBtn").onclick = () => $("workshopModal").classList.remove("on");
+$("rigSaveBtn").onclick = async () => {
+  const rules = [];
+  document.querySelectorAll("[data-force-g]").forEach(s => {
+    if (s.value) rules.push({ giver_id: s.dataset.forceG, target_id: s.value, kind: "force" });
+  });
+  document.querySelectorAll("[data-ban-g]:checked").forEach(c => {
+    rules.push({ giver_id: c.dataset.banG, target_id: c.value, kind: "ban" });
+  });
+  try {
+    await api(`/api/rooms/${roomCode}/rig`, { method: "PUT", body: JSON.stringify({ rules }) });
+    $("workshopModal").classList.remove("on");
+  } catch (e) { $("rigMsg").textContent = e.message; }
+};
+
+function startPoll() {
+  clearInterval(pollId);
+  pollId = setInterval(() => refreshRoom().catch(() => {}), 3000);
+}
+
+if (roomCode) { refreshRoom().then(startPoll).catch(() => {}); }
+</script>
+</body>
+</html>
